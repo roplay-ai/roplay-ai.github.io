@@ -190,11 +190,13 @@ h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; letter-spacing: -.01em;
 .wire i.lost { background: #c24113; box-shadow: 0 0 0 4px #ec75333a; }
 #reply { border-radius: 2px; width: 23px; background: repeating-linear-gradient(90deg, var(--violet) 0 3px, transparent 3px 4px); box-shadow: none; }
 .server .screen {
-  display: grid; grid-template-rows: auto 1fr auto; padding: 18px 0;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 18px 0;
   background: radial-gradient(ellipse at 65% 45%, #332662, transparent 76%), #10162c; color: white;
 }
 .server strong { padding-inline: 20px; font-size: 20px; letter-spacing: -.04em; line-height: 1; }
-#model-wave { width: 100%; height: 100%; min-height: 0; display: block; contain: size; }
+/* Keep the canvas bitmap's intrinsic size out of grid and flex layout. */
+.canvas-frame { position: relative; min-width: 0; min-height: 0; }
+.canvas-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .chunk { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-inline: 20px; }
 .chunk i { height: 10px; background: #434366; border-radius: 3px; }
 .chunk .active { background: #b8a6ff; box-shadow: 0 0 10px #9570ff7a; }
@@ -211,7 +213,7 @@ h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; letter-spacing: -.01em;
 .clock { padding: 22px var(--pad) 18px; border-top: 1px solid var(--line); }
 .clock h3, .clock p { display: inline; }
 .clock h3 { margin-right: 14px; }
-#protocol-timeline { display: block; width: 100%; height: 164px; margin-top: 12px; }
+.clock .canvas-frame { height: 164px; margin-top: 12px; }
 @media (max-width: 960px) {
   .protocol-stage { grid-template-columns: 1fr; }
   .match-results {

@@ -441,6 +441,8 @@ function renderProtocol() {
   const vertical = matchMedia("(max-width: 620px)");
   const clock = $("#protocol-timeline").getContext("2d");
   const wave = $("#model-wave").getContext("2d");
+  const clockFrame = clock.canvas.parentElement;
+  const waveFrame = wave.canvas.parentElement;
   let clockWidth = 0, waveWidth = 0, waveHeight = 0;
   let test = conditions.default;
   let time = 1035;
@@ -523,22 +525,27 @@ function renderProtocol() {
   toggle.addEventListener("click", () => { paused = !paused; sync(); });
   motion.addEventListener("change", () => { paused = motion.matches; sync(); });
   document.addEventListener("visibilitychange", sync);
+  // Only the frames participate in layout. A Retina bitmap must never size its own frame.
   const resize = new ResizeObserver(entries => {
     const ratio = Math.min(devicePixelRatio, 2);
     for (const { target, contentRect } of entries) {
-      if (target === clock.canvas) clockWidth = contentRect.width;
+      const ctx = target === clockFrame ? clock : wave;
+      const { width, height } = contentRect;
+      if (ctx === clock) clockWidth = width;
       else {
-        waveWidth = contentRect.width;
-        waveHeight = contentRect.height;
+        waveWidth = width;
+        waveHeight = height;
       }
-      target.width = Math.round(contentRect.width * ratio);
-      target.height = Math.round(contentRect.height * ratio);
-      target.getContext("2d").scale(ratio, ratio);
+      const pixelWidth = Math.round(width * ratio);
+      const pixelHeight = Math.round(height * ratio);
+      if (ctx.canvas.width !== pixelWidth) ctx.canvas.width = pixelWidth;
+      if (ctx.canvas.height !== pixelHeight) ctx.canvas.height = pixelHeight;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     }
     draw();
   });
-  resize.observe(clock.canvas);
-  resize.observe(wave.canvas);
+  resize.observe(clockFrame);
+  resize.observe(waveFrame);
   new IntersectionObserver(([entry]) => {
     videoVisible = entry.isIntersecting;
     syncVideo();
