@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoPlay: Agents That Play Roblox With Humans, Like Humans</title>
+  <meta name="description" content="RoPlay agents play Roblox games with keyboard and mouse input, alone, together, or alongside real players.">
+  <link rel="stylesheet" href="style.css?v=2026-12-17-paper">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top">RoPlay</a>
+  <nav>
+    <a href="#multiplayer">Games</a>
+    <a href="#highlights">Highlights</a>
+    <a href="#human">Human-likeness</a>
+    <a href="#scaling">Competency</a>
+    <a href="#inference">Inference<span class="nav-protocol"> protocol</span></a>
+    <a href="RoPlay.pdf?v=6bec6cb" class="paper-link" target="_blank" rel="noopener">Paper</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-stage">
+    <figure class="hero-mosaic">
+      <img src="media/preview/wall.webp?v=2026-12-15-outfits" width="1928" height="1088" alt="Nine Roblox games, including four views of a Driving Empire race and four separate Tower of Hell climbs">
+      <video id="hero-video" muted playsinline loop preload="none" aria-hidden="true" hidden></video>
+    </figure>
+    <div class="hero-head">
+      <h1>Agents that play Roblox with humans, like humans</h1>
+      <a class="hero-paper" href="RoPlay.pdf?v=6bec6cb" target="_blank" rel="noopener">Read the paper</a>
+    </div>
+    <a class="hero-next" id="hero-next" href="#multiplayer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-7-7 7 7 7-7"/></svg>
+      <span>Explore the games</span>
+    </a>
+  </div>
+</section>
+
+<section class="section alt" id="multiplayer" aria-labelledby="games-title" tabindex="-1">
+  <div class="wrap feature-wrap">
+    <h2 id="games-title">Explore the games</h2>
+    <p class="lede" id="mp-note">Each tile shows one agent’s view. The views play in sync.</p>
+    <div class="game-explorer">
+      <section class="game-panel" id="mp-panel" aria-labelledby="mp-title">
+        <div class="picker">
+          <h3 id="mp-title" tabindex="-1">Rivals</h3>
+          <div class="counts" id="mp-counts" role="group" aria-label="Number of agents"></div>
+        </div>
+        <div class="player">
+          <video id="mp-video" aria-labelledby="mp-title" muted playsinline loop controls preload="none" poster="media/preview/rivals.webp?v=2026-12-15-full-rounds"></video>
+        </div>
+      </section>
+      <div class="game-rail" id="mp-games-left"></div>
+      <div class="game-rail" id="mp-games-right"></div>
+    </div>
+
+    <section id="highlights" aria-labelledby="highlights-title">
+      <h3 class="sub-head" id="highlights-title">Highlights</h3>
+      <p class="lede small">In Rivals, agents pull off skillful, human-like plays: grenade jumps, rocket jumps, no-scopes, and backstabs.</p>
+      <div class="player compact">
+        <video src="media/highlights/rivals-highlight-reel.mp4?v=2026-12-14m" poster="media/highlights/grenade-double-jump.jpg" aria-label="Rivals gameplay highlight reel" muted playsinline controls preload="metadata"></video>
+      </div>
+    </section>
+
+    <h3 class="sub-head" id="funny-moments">Funny moments</h3>
+    <p class="lede small">Like human players, our agents taunt opponents, quit early, and sometimes take a break mid-match to open a case.</p>
+    <div class="player wide">
+      <video src="media/funny/funny-reel.mp4?v=2026-12-15-clean" poster="media/funny/funny-reel-poster.jpg?v=2026-12-15-clean" aria-label="Rivals taunts and early exits, then a Hypershot agent opening a case while its teammate keeps playing" muted playsinline loop controls preload="metadata"></video>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="human">
+  <div class="wrap feature-wrap">
+    <h2>Human-Likeness Data Scaling</h2>
+    <p class="lede">RoPlay passed for human 15% of the time with 16k hours of training data and 28% with 250k hours.</p>
+    <div class="study">
+      <figure class="chart" id="study-chart" aria-describedby="human-training-note"></figure>
+      <div class="study-side">
+        <p>Raters watched two clips, one human and one agent, and picked the one they thought was human. At 0%, raters never chose the agent. At 50%, raters chose the agent as often as the human.</p>
+        <p>Across four games, the score stayed between 27% and 28% from 250k to 1M training hours. The red band shows the range of scores for four baseline agents.</p>
+      </div>
+    </div>
+    <p class="fine" id="human-training-note">RoPlay trained on all four evaluation games. The baselines report training on only one: Rivals.</p>
+  </div>
+</section>
+
+<section class="section alt" id="scaling">
+  <div class="wrap feature-wrap">
+    <h2>Competency Data Scaling Law</h2>
+    <p class="lede">With more training data, the same model generally played better across all nine games.</p>
+    <div class="study">
+      <figure class="chart" id="competency-chart" aria-describedby="training-note"></figure>
+      <div class="study-side">
+        <p>Each blue dot shows one checkpoint of the same 1.2B model, trained on 16k to 1M hours of gameplay. Each of the nine games counts equally.</p>
+        <p>Zero is the mean score of the seven RoPlay checkpoints shown. The four baseline agents in the red band use the same scale but don’t set the mean.</p>
+        <p>From 62k hours onward, RoPlay scored above all four baselines.</p>
+        <details>
+          <summary>Gains by game</summary>
+          <div id="competency-breakdown"></div>
+        </details>
+      </div>
+    </div>
+    <p class="fine" id="training-note">RoPlay trained on all nine evaluation games; the baselines report training on at most three.</p>
+  </div>
+</section>
+
+<section class="section" id="inference" aria-labelledby="inference-title">
+  <div class="wrap feature-wrap">
+    <h2 id="inference-title">Inference Protocol</h2>
+    <p class="lede">RoPlay keeps the game and model in sync even as network latency, client frame rates, and inference times vary.</p>
+    <div class="protocol-panel">
+      <div class="protocol-controls">
+        <div class="conditions" role="group" aria-label="Test conditions">
+          <button type="button" data-case="default" aria-pressed="true">Default</button>
+          <button type="button" data-case="latency" aria-pressed="false">100 ms latency</button>
+          <button type="button" data-case="loss" aria-pressed="false">100 ms + 5% loss</button>
+          <button type="button" data-case="slow" aria-pressed="false">40 FPS client</button>
+        </div>
+        <div class="transport">
+          <span>Simulation · 0.1×</span>
+          <button type="button" id="protocol-toggle" aria-label="Pause animation">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zm6 0h4v12H9z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="protocol-stage">
+        <div class="exchange">
+          <div class="endpoint client">
+            <h3>Game client <span id="client-rate"></span></h3>
+            <div class="screen">
+              <video id="protocol-video" muted playsinline loop preload="none" aria-label="Recorded Rivals gameplay"
+                     poster="media/highlights/grenade-double-jump.jpg" src="media/highlights/rivals-highlight-reel.mp4?v=2026-12-14m"></video>
+              <div class="input-keys" aria-hidden="true">
+                <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+                <svg viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="1" width="20" height="30" rx="10"/>
+                  <path d="M2 13h20M12 1v12"/>
+                  <path id="mouse-button" d="M4 11A8 8 0 0 1 10 3V11Z" stroke="none"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="network" aria-hidden="true">
+            <div>State<div class="wire" id="states"></div></div>
+            <div><div class="wire returning"><i id="reply"></i></div>6 inputs</div>
+          </div>
+          <div class="endpoint server">
+            <h3>Inference server <span>10 Hz</span></h3>
+            <div class="screen" aria-hidden="true">
+              <strong>RoPlay</strong>
+              <canvas id="model-wave"></canvas>
+              <div class="chunk"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="match-results" aria-live="polite" aria-atomic="true">
+          <h3>Rivals 1v1 win rate</h3>
+          <div class="score">RoPlay protocol <b></b><div><i></i></div></div>
+          <div class="score baseline">Apply on arrival <b></b><div><i></i></div></div>
+          <p>50 matches per method against the same model at default settings.</p>
+        </div>
+      </div>
+      <div class="clock">
+        <h3>Client clock</h3>
+        <p id="protocol-note" role="status"></p>
+        <canvas id="protocol-timeline" aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <p class="fine">Gameplay is recorded. Timing is simulated.</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>RoPlay · Roblox</p>
+    <p><a href="RoPlay.pdf?v=6bec6cb" target="_blank" rel="noopener">Paper</a></p>
+  </div>
+</footer>
+
+<script src="site.js?v=2026-12-17-paper"></script>
+</body>
+</html>
