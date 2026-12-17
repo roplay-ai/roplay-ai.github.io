@@ -49,14 +49,14 @@ const el = (tag, props = {}, children = []) => {
   return node;
 };
 
-// One muted loop. Reveal the scroll cue after the first complete pass.
+// Only delay the scroll cue when it overlays the video, not in the stacked phone layout.
 function renderHero() {
   const video = $("#hero-video");
   const next = $("#hero-next");
-  const stage = $(".hero-stage");
-  const motion = matchMedia("(min-width: 700px) and (prefers-reduced-motion: no-preference)");
-  next.hidden = motion.matches;
-  const { top, bottom, height } = stage.getBoundingClientRect();
+  const mosaic = $(".hero-mosaic");
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  next.hidden = motion.matches && !matchMedia("(width < 700px)").matches;
+  const { top, bottom, height } = mosaic.getBoundingClientRect();
   let visible = Math.min(bottom, innerHeight) - Math.max(top, 0) >= height / 4;
   let failed = false;
   // Native looping wraps the playback clock without firing "ended".
@@ -69,7 +69,7 @@ function renderHero() {
     next.hidden = false;
     video.removeEventListener("timeupdate", watchFirstLoop);
   };
-  if (motion.matches) video.addEventListener("timeupdate", watchFirstLoop);
+  if (next.hidden) video.addEventListener("timeupdate", watchFirstLoop);
   const sync = () => {
     if (!motion.matches || !visible || document.hidden || failed) {
       video.pause();
@@ -101,7 +101,7 @@ function renderHero() {
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= 0.25;
     sync();
-  }, { threshold: 0.25 }).observe(stage);
+  }, { threshold: 0.25 }).observe(mosaic);
   sync();
 }
 
