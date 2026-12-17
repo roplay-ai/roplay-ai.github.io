@@ -105,6 +105,51 @@ function renderHero() {
   sync();
 }
 
+// Keep native controls and the current seek position when a player leaves view.
+function watchPlayer(video, startAt = 0) {
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const minVisible = 0.001;
+  let fraction = 0;
+  let pausedByUser = false;
+
+  function sync() {
+    if (fraction < minVisible || document.hidden) {
+      if (!video.paused) video.pause();
+      return;
+    }
+    // preload="none" leaves the poster up until autoplay or a manual play.
+    if (!video.hasAttribute("src")) video.src = video.dataset.src;
+    if (fraction >= startAt && video.paused && !pausedByUser && !motion.matches) {
+      video.play().catch(() => {}); // Native play remains available if autoplay is blocked.
+    }
+  }
+  video.addEventListener("pause", () => {
+    if (fraction >= minVisible && !document.hidden && video.paused) pausedByUser = true;
+  });
+  video.addEventListener("play", () => { pausedByUser = false; });
+  document.addEventListener("visibilitychange", sync);
+  motion.addEventListener("change", () => {
+    if (motion.matches) video.pause();
+    else sync();
+  });
+  new IntersectionObserver(entries => {
+    const entry = entries.at(-1);
+    fraction = entry.isIntersecting ? entry.intersectionRatio : 0;
+    sync();
+  }, { threshold: startAt ? [minVisible, startAt] : minVisible }).observe(video);
+
+  return (source) => {
+    if (video.dataset.src === source) return;
+    video.dataset.src = source;
+    pausedByUser = false;
+    if (video.hasAttribute("src")) {
+      video.removeAttribute("src");
+      video.load();
+    }
+    sync();
+  };
+}
+
 // Keep the game choices alongside one player, with a featured example ready to play.
 function renderExplorer() {
   const panel = $("#mp-panel");
@@ -117,20 +162,10 @@ function renderExplorer() {
   const compact = matchMedia("(width < 900px)");
   const cards = new Map();
   const lastCount = new Map();
+  const setSource = watchPlayer(video);
   let selected;
-  let source;
-  let visible = false;
-  let pendingPlay = false;
 
-  const playIfReady = () => {
-    if (!visible || !source) return;
-    if (source !== video.getAttribute("src")) video.src = source;
-    if (pendingPlay) {
-      pendingPlay = false;
-      video.play().catch(() => {});
-    }
-  };
-  const showClip = (game, count, autoplay = true) => {
+  const showClip = (game, count) => {
     lastCount.set(game.id, count);
     const montage = game.montageCount === count;
     title.textContent = game.name;
@@ -140,13 +175,7 @@ function renderExplorer() {
       pill.classList.toggle("active", active);
       pill.setAttribute("aria-pressed", String(active));
     }
-    source = `media/mp/${game.id}-${count}.mp4?v=${game.mediaVersion ?? MEDIA_VERSION}`;
-    if (video.hasAttribute("src") && video.getAttribute("src") !== source) {
-      video.removeAttribute("src");
-      video.load();
-    }
-    pendingPlay = autoplay;
-    playIfReady();
+    setSource(`media/mp/${game.id}-${count}.mp4?v=${game.mediaVersion ?? MEDIA_VERSION}`);
   };
   const selectGame = (game, initial = false) => {
     if (game !== selected) {
@@ -162,7 +191,7 @@ function renderExplorer() {
       }));
       // Feature the three-round Rivals edit with all six views.
       const count = lastCount.get(game.id) ?? (game.id !== "rivals" && game.counts.includes(4) ? 4 : game.counts.at(-1));
-      showClip(game, count, !initial || !matchMedia("(prefers-reduced-motion: reduce)").matches);
+      showClip(game, count);
     }
     if (!initial && compact.matches) {
       title.focus({ preventScroll: true });
@@ -172,11 +201,6 @@ function renderExplorer() {
   video.addEventListener("loadedmetadata", () => {
     if (video.videoWidth && video.videoHeight) video.parentElement.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
   });
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    if (!visible) video.pause();
-    else playIfReady();
-  }, { threshold: 0.25 }).observe(video);
   for (const [i, game] of SITE.multiplayer.entries()) {
     const still = el("img", { alt: "", width: 480, height: 270, loading: "lazy", decoding: "async", src: stillFor(game) });
     const card = el("button", { className: "game-card", type: "button" }, [
@@ -422,6 +446,7 @@ function renderProtocol() {
   let time = 1035;
   let paused = motion.matches;
   let visible = false;
+  let videoVisible = false;
   let frameId, previous;
 
   function move(packet, fraction) {
@@ -477,16 +502,21 @@ function renderProtocol() {
     draw();
     frameId = requestAnimationFrame(tick);
   }
+  function syncVideo() {
+    if (paused || !videoVisible || document.hidden) {
+      video.pause();
+      return;
+    }
+    if (!video.hasAttribute("src")) video.src = video.dataset.src;
+    video.play().catch(() => {});
+  }
   function sync() {
+    syncVideo();
     cancelAnimationFrame(frameId);
     previous = undefined;
     toggle.setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
     toggle.querySelector("path").setAttribute("d", paused ? "M3 1l11 7-11 7z" : "M3 2h4v12H3zm6 0h4v12H9z");
-    if (paused || !visible || document.hidden) {
-      video.pause();
-      return;
-    }
-    video.play().catch(() => {}); // Retain the poster if muted autoplay is blocked.
+    if (paused || !visible || document.hidden) return;
     frameId = requestAnimationFrame(tick);
   }
   for (const button of buttons) button.addEventListener("click", () => select(button));
@@ -510,6 +540,10 @@ function renderProtocol() {
   resize.observe(clock.canvas);
   resize.observe(wave.canvas);
   new IntersectionObserver(([entry]) => {
+    videoVisible = entry.isIntersecting;
+    syncVideo();
+  }).observe(video);
+  new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
   }).observe(panel);
@@ -518,6 +552,7 @@ function renderProtocol() {
 }
 
 renderHero();
+for (const video of document.querySelectorAll(".player video[data-src]")) watchPlayer(video, 0.5);
 renderExplorer();
 renderScalingChart("human");
 renderScalingChart("competency");
