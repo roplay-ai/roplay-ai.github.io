@@ -4,6 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RoPlay: Agents That Play Roblox With Humans, Like Humans</title>
+  <script>
+    if (location.origin === "https://roplay-ai.github.io") {
+      const measurementId = "G-QC96182RED";
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", measurementId, {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false
+      });
+      const tag = document.createElement("script");
+      tag.async = true;
+      tag.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+      document.head.appendChild(tag);
+    }
+  </script>
   <meta name="description" content="RoPlay agents play Roblox games with keyboard and mouse input, alone, together, or alongside real players.">
   <link rel="stylesheet" href="style.css?v=2026-12-17-canvas">
 </head>
