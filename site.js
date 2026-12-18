@@ -52,6 +52,7 @@ const el = (tag, props = {}, children = []) => {
 // Only delay the scroll cue when it overlays the video, not in the stacked phone layout.
 function renderHero() {
   const video = $("#hero-video");
+  const playButton = $(".hero-play");
   const next = $("#hero-next");
   const mosaic = $(".hero-mosaic");
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
@@ -70,38 +71,52 @@ function renderHero() {
     video.removeEventListener("timeupdate", watchFirstLoop);
   };
   if (next.hidden) video.addEventListener("timeupdate", watchFirstLoop);
-  const sync = () => {
-    if (!motion.matches || !visible || document.hidden || failed) {
-      video.pause();
-      return;
-    }
-    if (!video.hasAttribute("src")) video.src = `media/preview/wall.mp4?v=${WALL_VERSION}`;
-    if (video.paused) {
-      video.play().catch((error) => {
-        if (error.name !== "AbortError") reveal();
-      });
-    }
+  const offerPlay = () => {
+    video.hidden = true;
+    playButton.hidden = failed;
+    reveal();
   };
-  video.addEventListener("playing", () => { video.hidden = !motion.matches; });
+  const play = () => {
+    // A user can opt into one preview without opting into continuous motion.
+    video.loop = motion.matches;
+    if (!video.hasAttribute("src")) video.src = `media/preview/wall.mp4?v=${WALL_VERSION}`;
+    video.play().catch((error) => {
+      if (error.name !== "AbortError") offerPlay();
+    });
+  };
+  const sync = () => {
+    if (!visible || document.hidden) video.pause();
+    else if (!failed && playButton.hidden && video.paused) play();
+  };
+  playButton.addEventListener("click", play);
+  video.addEventListener("playing", () => {
+    if (video.paused) return;
+    video.hidden = false;
+    playButton.hidden = true;
+  });
+  video.addEventListener("ended", offerPlay);
   video.addEventListener("error", () => {
     failed = true;
-    video.hidden = true;
-    reveal();
+    offerPlay();
   });
   motion.addEventListener("change", () => {
     if (!motion.matches) {
-      reveal();
-      video.hidden = true;
+      video.pause();
       video.removeAttribute("src");
       video.load();
+      offerPlay();
+    } else {
+      playButton.hidden = true;
+      video.loop = true;
+      sync();
     }
-    sync();
   });
   document.addEventListener("visibilitychange", sync);
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= 0.25;
     sync();
   }, { threshold: 0.25 }).observe(mosaic);
+  if (!motion.matches) offerPlay();
   sync();
 }
 

@@ -40,11 +40,19 @@ h1 { font-size: clamp(38px, 4.4vw, 68px); line-height: 1.02; margin: 0; letter-s
   font-size: 20px; font-weight: 800; line-height: 1.25; text-decoration: none;
 }
 .hero-paper:hover, .hero-paper:focus-visible { background: #fff; color: var(--text); }
-.hero-mosaic { position: absolute; inset: 0; z-index: -1; margin: 0; overflow: hidden; background: #11131b; }
+.hero-mosaic { position: absolute; inset: 0; margin: 0; overflow: hidden; background: #11131b; }
 .hero-mosaic::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 0% 0%, #090a10 0%, #090a10bf 19%, transparent 58%), linear-gradient(to top, #090a10c4, transparent 26%); }
 .hero-mosaic img, .hero-mosaic video { width: 100%; height: 100%; object-fit: cover; }
 .hero-mosaic img { display: block; }
 .hero-mosaic video { position: absolute; inset: 0; }
+.hero-play {
+  position: absolute; z-index: 1; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: clamp(52px, 6vw, 68px); aspect-ratio: 1; padding: 0; cursor: pointer;
+  color: #fff; background: rgb(12 13 18 / 65%); border: 2px solid currentColor; border-radius: 50%;
+}
+.hero-play svg { display: block; width: 50%; margin: auto; }
+.hero-play:hover, .hero-play:focus-visible { background: #fff; color: #0c0d12; }
+.hero-play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .hero-next { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; text-decoration: none; font-size: 15px; font-weight: 800; white-space: nowrap; text-shadow: 0 1px 5px #000; animation: show-arrow .35s ease-out both; }
 .hero-next[hidden] { display: none; }
 .hero-next svg { width: 72px; height: 72px; padding: 15px; border-radius: 50%; border: 2px solid #fff; background: #0c0d12c4; }
