@@ -77,8 +77,6 @@ function renderHero() {
     reveal();
   };
   const play = () => {
-    // A user can opt into one preview without opting into continuous motion.
-    video.loop = motion.matches;
     if (!video.hasAttribute("src")) video.src = `media/preview/wall.mp4?v=${WALL_VERSION}`;
     video.play().catch((error) => {
       if (error.name !== "AbortError") offerPlay();
@@ -94,7 +92,6 @@ function renderHero() {
     video.hidden = false;
     playButton.hidden = true;
   });
-  video.addEventListener("ended", offerPlay);
   video.addEventListener("error", () => {
     failed = true;
     offerPlay();
@@ -107,7 +104,6 @@ function renderHero() {
       offerPlay();
     } else {
       playButton.hidden = true;
-      video.loop = true;
       sync();
     }
   });
